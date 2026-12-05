@@ -160,11 +160,11 @@ LexVanguard uses the official `@google/genai` SDK strictly on the server with **
 
 ### Option A: Deploy on Vercel (Serverless + Static Vite SPA)
 
-LexVanguard includes `vercel.json`, `.vercelignore`, `engines.node: "22.x"`, and `api/[...path].ts` for zero-config Vercel deployment:
+LexVanguard includes `vercel.json`, `.vercelignore`, `engines.node: "22.x"`, and `api/index.ts` for zero-config Vercel deployment:
 
 1. Push your repository to GitHub and import it in Vercel (or run `npx vercel`).
 2. Add the environment variable `GEMINI_API_KEY` (and optional `SESSION_SECRET`) in **Vercel Project Settings -> Environment Variables**.
-3. Deploy: Vercel automatically runs `npm run build` (`dist/`) and routes all `/api/*` requests through `api/[...path].ts`. On Vercel serverless, `db.ts` automatically activates a zero-native-dependency store persisted to `/tmp/lexvanguard-store.json` (and lazy-loads document parsers), while the client automatically switches from WebSockets to HTTP sync.
+3. Deploy: Vercel automatically runs `npm run build` (`dist/`) and routes all `/api/*` requests through `api/index.ts`. On Vercel serverless, `db.ts` automatically activates a zero-native-dependency store persisted to `/tmp/lexvanguard-store.json` (and lazy-loads document parsers), while the client automatically switches from WebSockets to HTTP sync.
 
 ### Option B: Deploy on Node.js / Cloud Run (Full WebSocket Server)
 

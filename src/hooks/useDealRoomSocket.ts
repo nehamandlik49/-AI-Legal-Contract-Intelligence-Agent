@@ -131,6 +131,27 @@ export function useDealRoomSocket(
   }, [fetchInitialDeal]);
 
   useEffect(() => {
+    const isVercelServerless =
+      typeof window !== 'undefined' &&
+      window.location.hostname.endsWith('.vercel.app');
+
+    if (isVercelServerless) {
+      setHttpFallback(true);
+      setConnected(true);
+      setPresence([
+        {
+          clientId: identityRef.current.clientId,
+          name: identityRef.current.name,
+          role: identityRef.current.role,
+          roleId: identityRef.current.roleId,
+          color: identityRef.current.color,
+          focusedClauseId: focusedRef.current,
+          lastActiveAt: new Date().toISOString(),
+        },
+      ]);
+      return;
+    }
+
     let closedByCleanup = false;
     let attempt = 0;
     let openedOnce = false;
