@@ -1,0 +1,6 @@
+{
+  "name": "LexVanguard",
+  "description": "AI Legal Contract Intelligence & Real-Time Deal Room for multi-jurisdictional risk analysis, mitigation redlining, and version history tracking across US, EU, UK, and India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
