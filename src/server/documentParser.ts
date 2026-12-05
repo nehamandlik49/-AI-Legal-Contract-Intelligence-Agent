@@ -1,6 +1,4 @@
 import path from 'node:path';
-import mammoth from 'mammoth';
-import { PDFParse } from 'pdf-parse';
 
 export const ALLOWED_EXTENSIONS = new Set(['.txt', '.md', '.docx', '.pdf']);
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
@@ -30,9 +28,12 @@ export async function extractTextFromBuffer(params: {
   if (ext === '.txt' || ext === '.md') {
     extracted = params.buffer.toString('utf8');
   } else if (ext === '.docx') {
+    const mammothMod = await import('mammoth');
+    const mammoth = mammothMod.default ?? mammothMod;
     const result = await mammoth.extractRawText({ buffer: params.buffer });
     extracted = result.value;
   } else if (ext === '.pdf') {
+    const { PDFParse } = await import('pdf-parse');
     const parser = new PDFParse({ data: params.buffer });
     try {
       const result = await parser.getText();

@@ -81,11 +81,14 @@ export function useDealRoomSocket(
         const errData = (await res.json().catch(() => ({}))) as {
           error?: string;
         };
-        throw new Error(errData.error || 'Failed to load deal room.');
+        throw new Error(
+          errData.error || `Failed to load deal room (HTTP ${res.status}).`
+        );
       }
       const data = (await res.json()) as DealRoomFull & {
         presence?: CollaboratorPresence[];
       };
+      setError(null);
       setDealData({
         deal: data.deal,
         clauses: data.clauses,
@@ -302,13 +305,14 @@ export function useDealRoomSocket(
     };
   }, [dealId, identity.name, identity.role]);
 
+  const hasLoadedDeal = dealData !== null;
   useEffect(() => {
-    if (!httpFallback) return;
+    if (!httpFallback || !hasLoadedDeal) return;
     const poll = window.setInterval(() => {
       void fetchInitialDeal(true);
     }, 5000);
     return () => window.clearInterval(poll);
-  }, [httpFallback, fetchInitialDeal]);
+  }, [httpFallback, hasLoadedDeal, fetchInitialDeal]);
 
   const authHeaders = useCallback((): Record<string, string> => {
     const h: Record<string, string> = { 'Content-Type': 'application/json' };

@@ -49,6 +49,22 @@ const upload = multer({
 
 export function createApiApp(hooks: ApiHooks = {}): Express {
   const app = express();
+  app.use((req, _res, next) => {
+    const rawReq = req as unknown as {
+      body?: unknown;
+      _body?: boolean;
+      readableEnded?: boolean;
+    };
+    if (
+      rawReq.body !== undefined &&
+      typeof rawReq.body === 'object' &&
+      !rawReq._body &&
+      rawReq.readableEnded
+    ) {
+      rawReq._body = true;
+    }
+    next();
+  });
   app.use(express.json({ limit: '2mb' }));
 
   const getPresence = hooks.getRoomPresence ?? (() => []);

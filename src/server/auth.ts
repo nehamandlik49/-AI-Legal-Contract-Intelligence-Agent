@@ -9,7 +9,21 @@ import {
 const EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
 
 function getSigningSecret(): string {
-  return process.env.SESSION_SECRET || EPHEMERAL_SECRET;
+  if (process.env.SESSION_SECRET) {
+    return process.env.SESSION_SECRET;
+  }
+  if (process.env.VERCEL) {
+    const scope =
+      process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+      process.env.VERCEL_URL ||
+      'lexvanguard-vercel';
+    const entropy = process.env.GEMINI_API_KEY || 'lexvanguard-session-salt';
+    return crypto
+      .createHash('sha256')
+      .update(`${scope}:${entropy}:lexvanguard-v1`)
+      .digest('hex');
+  }
+  return EPHEMERAL_SECRET;
 }
 
 export interface SessionClaims {

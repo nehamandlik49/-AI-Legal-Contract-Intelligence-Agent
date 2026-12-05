@@ -238,3 +238,56 @@ test('API health, 404 handling, and Lead Counsel clause update + delete lifecycl
   });
   assert.equal(delRes.status, 200);
 });
+
+test('pure-JS serverless JSON store supports full deal CRUD, versioning, and rollback parity', async () => {
+  const { createJsonStoreEngine } = await import('../src/server/db.ts');
+  const jsonPath = path.join(tempDir, 'serverless-store.json');
+  const store = createJsonStoreEngine(jsonPath);
+
+  const seeded = store.listDeals();
+  assert.ok(seeded.length >= 2);
+  const full = store.getDealFull('deal-atlas-saas-2026');
+  assert.ok(full && full.clauses.length >= 6);
+
+  const updated = store.updateClauseAndRecordVersion({
+    dealId: 'deal-atlas-saas-2026',
+    clauseId: 'cl-atlas-2',
+    newText: 'Strict zero-training covenant.',
+    newSeverity: 'low',
+    newStatus: 'mitigated',
+    appliedMitigationLabel: 'Serverless Fallback Test',
+    authorName: 'Arjun Mehta',
+    authorRole: 'Lead Cross-Border Counsel',
+    summary: 'Serverless JSON parity edit',
+  });
+  assert.ok(updated);
+  assert.equal(updated.currentVersion, 'v1.2');
+
+  const v10 = full.versions[0];
+  const restored = store.restoreVersionSnapshot({
+    dealId: 'deal-atlas-saas-2026',
+    targetVersionId: v10.id,
+    authorName: 'Arjun Mehta',
+    authorRole: 'Lead Cross-Border Counsel',
+  });
+  assert.ok(restored);
+  assert.equal(restored.deal.currentVersion, 'v1.3');
+
+  const cmt = store.addClauseComment({
+    id: 'cmt-json-1',
+    dealId: 'deal-atlas-saas-2026',
+    clauseId: 'cl-atlas-2',
+    authorName: 'Arjun Mehta',
+    authorRole: 'Lead Cross-Border Counsel',
+    authorColor: '#1E3A8A',
+    body: 'Verified JSON persistence.',
+  });
+  assert.ok(cmt);
+  const toggled = store.toggleCommentResolved({
+    dealId: 'deal-atlas-saas-2026',
+    commentId: 'cmt-json-1',
+    resolved: true,
+  });
+  assert.equal(toggled?.resolved, true);
+});
+
